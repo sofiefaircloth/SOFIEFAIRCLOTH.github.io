@@ -3,8 +3,5 @@ title: "Time Spent Outdoors and Mental Wellbeing "
 
 description: |
   Does spending time outdoors affect mental wellbeing?
-site: distill::distill_article
-self_connected: false 
+site: distill::distill_website
 ---
-
-[View my PDF](final-blog-post.pdf)
