@@ -1,0 +1,331 @@
+---
+title: "Does Time Spent Outdoors Affect Mental Wellbeing"
+subtitle: "Time spent outdoors and mental wellbeing"
+author: "Sofie Faircloth"
+date: today
+output: 
+    html_document:
+      theme: sketchy
+---
+
+```{r setup, echo=FALSE, warning=FALSE, message=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
+```
+
+This project explores the relationship between time spent outdoors and mental well-being. Using data from 800 participants, I will examine whether spending more time outdoors is associated with better mood and mental health scores. I will also look at other variables, such as weekly time spent in nature and daylight hours, to better understand how they relate to mental well-being.
+By analyzing descriptive statistics, graphs, and correlations, this project aims to identify patterns and relationships between these variables. Although the results may show associations, they cannot prove that spending time outdoors directly causes improvements in mental health.
+
+------------------------------------------------------------------------
+
+### Data source is simulated to reflect approximate findings of following research study:
+
+------------------------------------------------------------------------
+
+```{r}
+
+library(tidyverse)
+library(janitor)
+library(gt)
+library(psych)
+library(sjPlot)
+library(corrplot)
+
+source("load_plot_functions.R")
+
+```
+
+
+### Read in project data
+
+```{r}
+
+outdoors_data <- read_csv("https://garberadamc.github.io/TOPICS_F26/data/outdoors_mental_health_F26.csv")
+
+names (outdoors_data)
+```
+
+
+
+
+data preperation
+
+```{r}
+
+# sleep_data <- raw_data %>% 
+#     select(
+#         sleep_quality = sleep_quality_psqi, 
+#         sleep_hrs = sleep_duration_hours, 
+#         fatigue_weekly = fatigue_on_waking_perweek,
+#         device_use = device_use_minutes_bedtime,
+#         sleep_efficiency = sleep_efficiency_pct,
+#         age, room_lights_off, sex, use_reason, chronotype) %>% 
+#   mutate(
+#     female = factor(sex, levels = c("male","female")),
+#     use_reason = factor(use_reason, levels = c("reading","leisure")), 
+#     chronotype = factor(chronotype, levels = c("morning","intermediate","evening"))
+#   )
+
+```
+
+
+------------------------------------------------------------------------
+
+### Discription of Statistics 
+
+------------------------------------------------------------------------
+
+The dependent variable in this analysis is daily_mood_and_mental_health, which represents participants' daily mood and mental-health scores.
+
+The main independent variable is time_spent_outdoors, which measures the amount of time participants spend outdoors. The additional predictors are weekly_nature_minutes, baseline_anxiety, and age. These variables are included to examine whether the relationship between outdoor time and mental health changes when other factors are considered.
+
+------------------------------------------------------------------------
+
+
+```{r}
+outdoors_data %>%  
+  select(sleep_hours, 
+         sleep_quality, 
+         weekly_nature_minutes,
+         time_spent_outdoors,
+         age, baseline_anxiety) %>%
+  describe() %>% 
+  select(n, mean, median, sd, min, max, range, skew, kurtosis)
+
+```
+
+The descriptive statistics table summarizes six different variables collected from the 800 participants in the study, including sleep hours, sleep quality, weekly nature minutes, time spent outdoors, age, and baseline anxiety. The mean represents the average for each variable, while the median represents the middle value when all responses are arranged in order. For example, participants reported an average of 6.99 hours of sleep per night and an average sleep-quality score of 3.03. Participants spent an average of 144.77 minutes per week in nature and 34.63 minutes outdoors. The average participant age was 42.07 years, and the average baseline anxiety score was 8.24. The standard deviation (SD) shows how spread out the responses are from the average, with weekly nature minutes having the greatest variation at 116.21 minutes. The minimum and maximum columns show the lowest and highest recorded values, while the range represents the difference between them. Skewness describes whether the data leans more toward higher or lower values. Most variables have relatively low skewness, meaning their distributions are fairly balanced, while weekly nature minutes has a positive skew of 0.91, indicating that some participants spent considerably more time in nature than others. Kurtosis describes how heavy the tails of a distribution are compared with a normal distribution. Weekly nature minutes has a kurtosis of 1.47, suggesting more extreme values than a normal distribution, while the other variables have negative kurtosis values, indicating lighter tails. Overall, this table provides an overview of the participants' characteristics and shows that outdoor and nature-related activity varies considerably between individuals.
+
+------------------------------------------------------------------------
+
+###Distributions of continuous variables 
+
+
+------------------------------------------------------------------------
+
+```{r}
+hist_plot(
+  data = outdoors_data,
+  x_var = time_spent_outdoors,
+  binwidth = 1,
+  x_label = "time Spent Outdoors",
+  fill = "blue",
+  color = "pink",
+  break_min = 0,
+  break_max = 24,
+  break_by = 1,
+  mean_line = TRUE,
+  median_line = TRUE,
+  skew_value = TRUE,
+  kurtosis_value = TRUE,
+  title = "TIME SPENT OUTDOORS"
+)
+```
+
+Model 2 adds weekly nature minutes to examine whether outdoor time continues to predict mental health when another measure of time spent in nature is considered.
+The graph shows that participants spend an average of 34.6 minutes outdoors, with a median of 34.1 minutes. The mean represents the average amount of time spent outdoors, while the median represents the middle value when all participants' outdoor times are arranged from lowest to highest. The largest group of participants spends between 0 and 10 minutes outdoors, with approximately 205 observations. As outdoor time increases, the number of participants generally decreases, meaning fewer people spend longer periods outside. The skewness of 0.3 indicates that the distribution is slightly right-skewed, meaning there are some participants who spend considerably more time outdoors than others. The kurtosis of -0.7 indicates that the distribution has lighter tails and is flatter than a typical normal distribution. Overall, the graph suggests that most participants spend relatively little time outdoors, while fewer participants spend longer periods outside.
+Comparing Model 2 with Model 1 helps show whether adding weekly nature minutes improves the model. Because these two predictors measure related experiences, it is important to consider whether they overlap in the information they provide.
+
+
+
+Plot distribution of `device_use` with a histogram
+
+```{r}
+
+
+hist_plot(
+  data = outdoors_data,
+  binwidth = 10,
+  x_var = time_spent_outdoors,
+  x_label = "Time Spent Outdoors",
+  fill = "blue3",
+  color = "red",
+  break_min = 0,
+  break_max = 170,
+  break_by = 10,
+  mean_line = TRUE,
+  median_line = TRUE,
+  skew_value = TRUE,
+  kurtosis_value = TRUE,
+  title = ""
+)
+ 
+```
+
+Model 3 includes time spent outdoors, weekly nature minutes, baseline anxiety, and age. Adding these variables allows the analysis to examine the relationship between outdoor time and mental health while accounting for other possible influences.
+
+This model provides a more complete analysis because it considers multiple predictors instead of looking only at outdoor time. It can help determine whether outdoor time has an association with mental health after accounting for weekly nature minutes, baseline anxiety, and age.
+
+Outdoor time averages 34.6 minutes, with a median of 34.1. The largest group falls within 0-10 minutes, containing about 205 observations, while another concentration appears around 20-70 minutes.
+Frequencies decline toward a maximum near 119 minutes. 
+The mean and median nearly overlap; skew of 0.3 indicates mild right asymmetry, and kurtosis of -0.7 indicates lighter tails than normal. The large concentration
+near zero and uneven shape mean the distribution is not simply bell-shaped.
+
+
+Plot distribution of `sleep_efficiency` with a histogram
+```{r}
+
+hist_plot(
+  data = outdoors_data,
+  #binwidth=7,
+  x_var = daily_mood_and_mental_health,
+  x_label = "daily mood and mental health",
+  fill = "lightblue", color = "darkorange",
+  break_min = TRUE, median_line = TRUE, 
+  skew_value = TRUE, kurtosis_value = TRUE,
+  mean_line = TRUE, 
+  
+)
+```
+
+The graph shows the distribution of participants' daily mood and mental-health scores. The mean and median are both 60, meaning that the average score and the middle score are the same. This suggests that the scores are evenly distributed around the center. Most participants have scores between approximately 47 and 73, with the highest number of participants scoring around 61–63. The overall range of scores is approximately 35–92, showing that participants had different mood and mental-health scores. The skewness of 0.1 indicates that the distribution is almost symmetrical, meaning there is very little difference between the left and right sides of the graph. The kurtosis of 0.1 also suggests that the distribution is very close to a normal bell-shaped curve. Although there are a few participants with unusually high scores between 85 and 92, most scores fall near the middle. Overall, the graph shows that participants' daily mood and mental-health scores are approximately normally distributed, with most participants scoring close to 60. However, the scoring scale would be needed to determine whether a score of 60 represents good or poor mental health.
+
+------------------------------------------------------------------------
+
+###Bivariate associations using scatterplots
+
+
+------------------------------------------------------------------------
+
+What is the association between `device_use` and `sleep_quality`?
+```{r}
+scatter_plot(
+  data = outdoors_data,
+  x_var = time_spent_outdoors,
+  x_label = "time spent outdoors (Minutes)",
+  y_var = daily_mood_and_mental_health,
+  y_label = "daily mood and mental health score",
+  point_color = "lightblue",
+  corr_line = TRUE,
+  title   = "is time spent outdies associated with mood and mental health?"
+)
+```
+The graph shows the distribution of participants' daily mood and mental-health scores. The mean and median are both 60, meaning that the average score and the middle score are the same. This suggests that the scores are balanced around the center of the graph. Most participants have scores between approximately 47 and 73, with the highest number of participants scoring between 61 and 63. The overall range of scores is approximately 35–92, showing that participants have varying mood and mental-health scores. The skewness of 0.1 indicates that the distribution is almost perfectly symmetrical, meaning there is very little difference between the left and right sides of the graph. The kurtosis of 0.1 suggests that the distribution is very close to a normal bell-shaped curve. Although a few participants have unusually high scores between 85 and 92, most scores are concentrated around 60. Overall, the graph shows that participants' daily mood and mental-health scores are approximately normally distributed. However, the scoring scale is needed to determine whether a score of 60 represents good or poor mental health.
+
+What is the association between `device_use` and `fatigue_weekly`?
+```{r}
+scatter_plot(
+  data = outdoors_data,
+  x_var = daylight_hours,
+  x_label = "hours of daylight",
+  y_var = daily_mood_and_mental_health,
+  y_label = "daily mood and mental health score ",
+  point_color = "red3",
+  corr_line = TRUE,
+  title   = "are dyalight hours associated with mood and mental halth?"
+)
+```
+
+The graph shows the relationship between the number of daylight hours and participants' daily mood and mental-health scores. The horizontal axis (X-axis) represents the number of daylight hours, ranging from approximately 8 to 16 hours, while the vertical axis (Y-axis) represents participants' mood and mental-health scores. The correlation of 0.04 indicates an extremely weak positive relationship, meaning that as daylight hours increase, mental-health scores increase very slightly. However, the red dots are widely spread across the graph, showing that participants have different mental-health scores regardless of how many daylight hours they experience. The blue line represents the overall trend between the two variables, and because it is almost completely flat, it suggests that daylight hours have very little relationship with mental-health scores. The p-value of 0.21 also indicates that there is not enough statistical evidence to conclude that a meaningful linear relationship exists between daylight hours and mental health in the population. Overall, the graph suggests that the number of daylight hours does not have a significant association with participants' daily mood and mental-health scores.
+
+------------------------------------------------------------------------
+
+
+APA formatted correlation table 
+```{r}
+
+corr_vars <- outdoors_data %>% 
+  select(time_spent_outdoors, daily_mood_and_mental_health, daylight_hours,
+         weekly_nature_minutes,
+         )
+
+corr_vars %>% 
+tab_corr(
+  triangle = "lower", digits = 2,
+  p.numeric = TRUE, fade.ns = FALSE)
+```
+
+The table shows the relationships between participants' time spent outdoors, daily mood and mental health, daylight hours, and weekly nature minutes. The strongest relationship is between time spent outdoors and weekly nature minutes, with a correlation of 0.55, indicating a moderate positive relationship. This means that participants who spend more time outdoors also tend to spend more time in nature throughout the week. Time spent outdoors also has a weak positive relationship with daily mood and mental health, with a correlation of 0.25. This suggests that spending more time outdoors may be associated with slightly higher mood and mental-health scores. Weekly nature minutes have a very weak positive relationship with mood and mental health, with a correlation of 0.07, meaning there is very little connection between the two variables. Daylight hours have almost no relationship with the other variables, with correlations close to zero. The p-values shown in parentheses indicate whether the relationships are statistically significant. For example, the relationship between outdoor time and mood and mental health is statistically significant because its p-value is less than 0.001. Overall, the table suggests that spending more time outdoors is associated with higher mood and mental-health scores, although the relationship is relatively weak. It is also important to remember that correlation does not mean causation, so these results do not prove that spending time outdoors directly improves mental health.
+
+------------------------------------------------------------------------
+
+### Categorical Variables 
+
+------------------------------------------------------------------------
+
+How many respondents reported `sex` as `male` and `female` in sample?
+```{r}
+tabyl(outdoors_data$gender) 
+```
+
+The table shows the gender distribution of the 800 participants in the study. Out of the 800 participants, 388 identified as women (48.50%), 370 identified as men (46.25%), and 42 identified as nonbinary or self-described (5.25%). Women make up the largest group of participants, exceeding men by 18 participants, or 2.25 percentage points. The nonbinary or self-described group represents the smallest portion of the sample. Because this group has fewer participants, comparisons involving this group may be less precise. Overall, the table shows that the study has a relatively balanced distribution of men and women, with a smaller representation of nonbinary or self-described participants. This information helps describe the diversity of the participants included in the study.
+
+What are the counts of early, intermediate, and evening risers (`chronotype`)?
+```{r}
+tabyl(outdoors_data$race_ethnicity)
+```
+The table shows the ethnic distribution of the 800 participants in the study. Out of the 800 participants, 345 identified as White (43.125%), 229 identified as Hispanic/Latino (28.625%), 115 identified as Asian (14.375%), 56 identified as multiracial or other (7.00%), and 55 identified as Black (6.875%). White participants make up the largest group, followed by Hispanic/Latino participants. Together, these two groups account for 71.75% of the total participants. Black participants make up the smallest group, with just one fewer participant than the multiracial or other category. Overall, the table shows that the study includes participants from several racial and ethnic backgrounds, although some groups are represented more heavily than others. This information helps describe the diversity of the study's sample. However, these numbers alone cannot determine whether the participants accurately represent the larger population.
+
+------------------------------------------------------------------------
+
+
+Plot relative counts of `early`, `intermediate`, and `evening` riser's in the sample
+```{r}
+
+bar_plot(
+  data = outdoors_data,
+  x_var = income_band,
+  x_label = "finantial bracket",
+  title = "how many people are in each finantial bracket in the sample?")
+
+```
+
+The graph shows how the 800 participants in the study are divided among three different financial brackets: higher, lower, and middle. The higher financial bracket makes up the largest group, with 35.1% of participants, or approximately 281 people. The lower financial bracket includes 32.5% of participants, or approximately 260 people, while the middle financial bracket represents 32.4%, or approximately 259 people. This shows that the participants are fairly evenly distributed among the three financial categories, with only small differences in the number of people in each group. The higher financial bracket has 21 more participants than the lower bracket and 22 more than the middle bracket, while the lower and middle brackets differ by only one participant. Overall, the graph suggests that the study includes a relatively balanced representation of participants from different financial backgrounds. However, because specific income ranges are not provided, it is difficult to determine exactly what each financial category represents.
+
+------------------------------------------------------------------------
+
+
+What is the difference in average sleep quality by `use_reason` (`reading` vs `leisure`)?
+```{r}
+
+mean_diff_barplot(
+  data = outdoors_data, 
+  outcome = "time_spent_outdoors",
+  group_var = "dog_ownership",
+  colors = c("cyan", "blue"),
+  title = "do people with dogs spend more time outdoors?"
+)
+
+```
+The graph compares the average amount of time spent outdoors between participants who answered "yes" and "no" to having a dog. Both groups have an average outdoor-time rating of approximately 34.63, meaning that participants with dogs and participants without dogs spend almost exactly the same amount of time outdoors on average. The reported mean difference of -0.004 (no − yes) indicates that participants without dogs spend only 0.004 fewer units of time outdoors than participants with dogs. This is an extremely small difference and suggests that having a dog does not appear to make a noticeable difference in the amount of time participants spend outdoors in this sample. The two bars are nearly identical in height, which visually supports this finding. However, the graph does not provide enough information to determine whether the difference is statistically significant. Overall, the results suggest that participants with dogs do not necessarily spend more time outdoors than participants without dogs.
+
+What is the difference in average sleep quality by `chronotype` group?
+
+```{r}
+
+mean_diff_barplot(
+  data = outdoors_data, 
+  outcome = "time_spent_outdoors",
+  group_var = "income_band",
+  colors = c("purple","aquamarine","darkblue"),
+  title = "Does time spent outdoors differ in finantial bands?"
+)
+
+```
+
+The graph compares the average amount of time participants spend outdoors across three different financial brackets: higher, lower, and middle. Participants in the higher financial bracket spend an average of 34.14 minutes outdoors, while those in the lower bracket average 33.86 minutes. Participants in the middle financial bracket have the highest average, spending approximately 35.94 minutes outdoors. This means the middle bracket spends about 1.80 more minutes outdoors than the higher bracket and 2.08 more minutes than the lower bracket. The reported mean difference between the higher and lower brackets is 0.282 minutes, which is approximately 17 seconds. Overall, the differences between the three groups are very small, suggesting that financial background does not appear to have a major relationship with the amount of time participants spend outdoors. There is also no clear pattern showing that outdoor time consistently increases or decreases with financial bracket. However, without a statistical test or error bars, it is not possible to determine whether these differences are statistically significant.
+
+```{r}
+outdoors_data <- outdoors_data %>%
+  mutate(outdoors_10min = time_spent_outdoors / 10)
+
+model1 <- lm(daily_mood_and_mental_health ~ outdoors_10min,
+             data = outdoors_data)
+
+model2 <- lm(daily_mood_and_mental_health ~ outdoors_10min + baseline_mood +
+               baseline_anxiety + sleep_quality + physical_activity_minutes +
+               social_support, data = outdoors_data)
+
+tab_model(model1, model2,
+          dv.labels = c("Model 1: Outdoors only", "Model 2: With controls"))
+
+```
+
+The table compares two regression models to examine the relationship between time spent outdoors and daily mood and mental-health scores. Model 1 looks only at outdoor time, while Model 2 includes additional factors such as baseline mood, baseline anxiety, sleep quality, physical activity, and social support. In Model 1, every additional 10 minutes spent outdoors is associated with a 0.74-point increase in mood and mental-health scores, and this relationship is statistically significant (p less than 0.001). In Model 2, after accounting for the other factors, every additional 10 minutes outdoors is still associated with a 0.69-point increase in scores, which is also statistically significant. This suggests that the relationship between outdoor time and mental health remains even when other factors are considered. Model 2 also shows that baseline mood, sleep quality, and social support have positive relationships with mental-health scores, while baseline anxiety has a negative relationship. Physical activity does not show a statistically significant relationship because its p-value is 0.097. Both models include 800 participants, but Model 2 explains slightly more variation in mental-health scores, increasing from 6.1% in Model 1 to 9.2% in Model 2. Overall, the results suggest that spending more time outdoors is associated with higher mood and mental-health scores, even after accounting for several other factors. However, these findings show an association rather than proving that spending time outdoors directly causes improvements in mental health.
+
+------------------------------------------------------------------------
+
+### Conclusion 
+
+------------------------------------------------------------------------
+
+Overall, the findings from this study suggest that spending time outdoors has a positive relationship with daily mood and mental health. The correlation analysis showed a positive association between outdoor time and mental-health scores, while the regression analysis found that every additional 10 minutes spent outdoors was associated with a 0.69-point increase in mental-health scores, even after accounting for other factors. The results also showed that weekly nature minutes had a weaker relationship with mental health and that daylight hours had almost no relationship with mental-health scores. Additionally, differences in outdoor time across financial groups and between participants with and without dogs were very small. These findings suggest that spending time outdoors may be one factor associated with better mental well-being, although it is not the only factor that matters. Other influences, including sleep quality, baseline mood, anxiety, and social support, also showed relationships with mental-health scores. It is important to remember that correlation and regression results do not prove cause and effect. Overall, this study supports the idea that spending time outdoors is associated with better mental health, but further research would be needed to understand how much outdoor activity directly contributes to improvements in mental well-being.

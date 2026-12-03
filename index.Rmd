@@ -1,5 +1,6 @@
 ---
 title: "Sofie Faircloth"
+
 description: |
   A personal website by a student at Santa Barbara City College.
 site: distill::distill_website

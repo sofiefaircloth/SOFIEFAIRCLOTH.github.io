@@ -1,0 +1,10 @@
+---
+distill::create_post(
+  title = "Does Time Outdoors Affect Mental Wellbeing?",
+  author = "Sofie Faircloth",
+  draft = FALSE,
+  edit = TRUE
+)
+
+---
+
